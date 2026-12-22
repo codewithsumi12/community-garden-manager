@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { auth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from './firebase.js'
 
+const API_BASE = window.location.hostname.endsWith('vercel.app')
+  ? 'https://community-garden-manager.pages.dev'
+  : ''
+
 const STATUSES = [
   { value: 'available', label: 'Available' },
   { value: 'planted', label: 'Planted' },
@@ -41,7 +45,7 @@ export default function App() {
 
   const api = useCallback(async (path, options = {}) => {
     const token = await auth.currentUser.getIdToken()
-    const res = await fetch(path, {
+    const res = await fetch(API_BASE + path, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -67,7 +71,7 @@ export default function App() {
   }, [api])
 
   useEffect(() => {
-    fetch('/api/health')
+    fetch(API_BASE + '/api/health')
       .then((r) => r.json())
       .then(setHealth)
       .catch(() => setHealth({ status: 'offline' }))

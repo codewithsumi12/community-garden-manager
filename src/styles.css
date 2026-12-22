@@ -247,3 +247,82 @@ button { font-family: inherit; cursor: pointer; }
   .search { max-width: none; width: 100%; }
   .nav-email { display: none; }
 }
+
+/* ---------- Garden journal redesign ---------- */
+body {
+  background: #f7f5ee;
+  color: #23281f;
+  font-family: 'Inter', -apple-system, 'Segoe UI', Arial, sans-serif;
+}
+
+h1, h2, .plot-code, .hero-stats strong {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.navbar { background: #f7f5ee; border-bottom: 2px solid #23281f; }
+.nav-mark, .login-mark { background: #2f5233; border-radius: 50% 50% 50% 4px; }
+.nav-brand strong { font-family: 'Fraunces', Georgia, serif; font-size: 19px; }
+.nav-brand span { color: #6b7263; }
+.dot.ok { background: #2f5233; box-shadow: 0 0 0 4px #dce5d2; }
+.ghost { border-color: #23281f; border-radius: 999px; }
+.ghost:hover { background: #ece8da; }
+
+.hero {
+  background:
+    radial-gradient(560px 260px at 88% -40px, rgba(214, 196, 130, 0.35), transparent 65%),
+    linear-gradient(160deg, #24371f 0%, #2f5233 70%, #3a633d 100%);
+  color: #f4f1e4;
+}
+.hero h1 { font-size: 44px; font-weight: 700; }
+.hero p { color: #cfd8c2; }
+.hero-stats div {
+  background: rgba(247, 245, 238, 0.08);
+  border: 1px solid rgba(247, 245, 238, 0.25);
+  border-radius: 4px 16px 4px 16px;
+}
+.hero-stats span { color: #b9c4a6; }
+
+.panel {
+  background: #fffdf6;
+  border: 1px solid #ddd6c2;
+  border-radius: 6px 20px 6px 20px;
+  box-shadow: 0 2px 0 #ddd6c2;
+}
+.panel h2 { font-size: 21px; color: #24371f; }
+
+input, select {
+  border: 1px solid #c9c2ab;
+  border-radius: 8px;
+  background: #fff;
+}
+input:focus, select:focus, button:focus { outline-color: #7d9b6a; }
+
+.primary {
+  background: #2f5233;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #1e3621;
+}
+.primary:hover:not(:disabled) { background: #3a633d; }
+
+.plot-card {
+  background: #fff;
+  border: 1px solid #ddd6c2;
+  border-top: 5px solid #7d9b6a;
+  border-radius: 4px 16px 4px 16px;
+}
+.plot-card:hover { box-shadow: 0 12px 24px rgba(36, 55, 31, 0.13); }
+.plot-code { font-size: 24px; color: #24371f; }
+.plot-card dt { color: #8a9078; text-transform: uppercase; font-size: 11px; letter-spacing: 0.6px; padding-top: 3px; }
+
+.pill { border: none; }
+.pill-available { background: #ece8da; color: #5c614e; }
+.pill-planted { background: #f0e3b8; color: #6d5a16; }
+.pill-growing { background: #cfe0bd; color: #2f5233; }
+.pill-ready { background: #2f5233; color: #f4f1e4; }
+
+.empty { border-color: #c9c2ab; color: #8a9078; background: #fffdf6; }
+.spinner { border-color: #e3ddc9; border-top-color: #2f5233; }
+.toast { background: #24371f; }
+.footer { color: #8a9078; }
+.footer strong { color: #2f5233; }
+.login-card { background: #fffdf6; border-color: #ddd6c2; border-radius: 6px 24px 6px 24px; }
