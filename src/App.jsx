@@ -25,6 +25,9 @@ export default function App() {
   const [user, setUser] = useState(null)
   const [authReady, setAuthReady] = useState(false)
   const [plots, setPlots] = useState([])
+  const [harvests, setHarvests] = useState([])
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [harvestForm, setHarvestForm] = useState({ plot_id: '', quantity_kg: '' })
   const [loading, setLoading] = useState(false)
   const [health, setHealth] = useState(null)
   const [search, setSearch] = useState('')
@@ -61,8 +64,12 @@ export default function App() {
   const loadPlots = useCallback(async () => {
     setLoading(true)
     try {
-      const data = await api('/api/plots')
+      const [data, harvestData] = await Promise.all([
+        api('/api/plots'),
+        api('/api/harvests').catch(() => ({ harvests: [] })),
+      ])
       setPlots(data.plots || [])
+      setHarvests(harvestData.harvests || [])
     } catch (err) {
       setToast(err.message)
     } finally {
@@ -89,14 +96,28 @@ export default function App() {
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!q) return plots
-    return plots.filter((p) =>
-      [p.code, p.gardener, p.crop, statusLabel(p.status)]
+    return plots.filter((p) => {
+      if (statusFilter !== 'all' && p.status !== statusFilter) return false
+      if (!q) return true
+      return [p.code, p.gardener, p.crop, statusLabel(p.status)]
         .join(' ')
         .toLowerCase()
-        .includes(q),
-    )
-  }, [plots, search])
+        .includes(q)
+    })
+  }, [plots, search, statusFilter])
+
+  const wateringDue = useMemo(() => plots.filter((p) => {
+    if (p.status === 'available') return false
+    if (!p.last_watered_at) return true
+    const due = new Date(p.last_watered_at).getTime()
+      + (p.water_every_days || 2) * 86400000
+    return due <= Date.now()
+  }), [plots])
+
+  const totalHarvestKg = useMemo(
+    () => harvests.reduce((sum, h) => sum + Number(h.quantity_kg || 0), 0),
+    [harvests],
+  )
 
   const counts = useMemo(() => ({
     total: plots.length,
@@ -155,6 +176,41 @@ export default function App() {
       await api(`/api/plots/${plot.id}`, { method: 'DELETE' })
       console.log('[Analytics] User interacted with Walking Skeleton')
       setToast(`Plot ${plot.code} removed.`)
+      await loadPlots()
+    } catch (err) {
+      setToast(err.message)
+    }
+  }
+
+  async function waterPlot(plot) {
+    try {
+      await api(`/api/plots/${plot.id}/water`, { method: 'POST' })
+      console.log('[Analytics] User interacted with Walking Skeleton')
+      setToast(`Plot ${plot.code} watered.`)
+      await loadPlots()
+    } catch (err) {
+      setToast(err.message)
+    }
+  }
+
+  async function handleHarvest(event) {
+    event.preventDefault()
+    const next = {}
+    if (!harvestForm.plot_id) next.harvestPlot = true
+    if (!harvestForm.quantity_kg || Number(harvestForm.quantity_kg) <= 0) next.harvestQty = true
+    setErrors(next)
+    if (Object.keys(next).length) return
+    try {
+      await api('/api/harvests', {
+        method: 'POST',
+        body: JSON.stringify({
+          plot_id: harvestForm.plot_id,
+          quantity_kg: Number(harvestForm.quantity_kg),
+        }),
+      })
+      console.log('[Analytics] User interacted with Walking Skeleton')
+      setHarvestForm({ plot_id: '', quantity_kg: '' })
+      setToast('Harvest recorded.')
       await loadPlots()
     } catch (err) {
       setToast(err.message)
@@ -227,6 +283,8 @@ export default function App() {
             <div><strong>{counts.available}</strong><span>Available</span></div>
             <div><strong>{counts.growing}</strong><span>Planted / Growing</span></div>
             <div><strong>{counts.ready}</strong><span>Ready to Harvest</span></div>
+            <div><strong>{wateringDue.length}</strong><span>Need Watering</span></div>
+            <div><strong>{totalHarvestKg.toFixed(1)} kg</strong><span>Total Harvest</span></div>
           </div>
         </div>
       </header>
@@ -306,6 +364,19 @@ export default function App() {
               aria-label="Search plots"
             />
           </div>
+          <div className="filter-chips" role="group" aria-label="Filter by status">
+            <button type="button" className={statusFilter === 'all' ? 'chip active' : 'chip'} onClick={() => setStatusFilter('all')}>All</button>
+            {STATUSES.map((s) => (
+              <button
+                key={s.value}
+                type="button"
+                className={statusFilter === s.value ? 'chip active' : 'chip'}
+                onClick={() => setStatusFilter(s.value)}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
 
           {loading && plots.length === 0 ? (
             <div className="loading-box">
@@ -326,6 +397,15 @@ export default function App() {
                     <div><dt>Gardener</dt><dd>{plot.gardener || 'Not assigned'}</dd></div>
                     <div><dt>Crop</dt><dd>{plot.crop || '—'}</dd></div>
                     <div><dt>Size</dt><dd>{plot.size_sqft} sq ft</dd></div>
+                    <div>
+                      <dt>Last Watered</dt>
+                      <dd>
+                        {plot.last_watered_at
+                          ? new Date(plot.last_watered_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+                          : 'Never'}
+                        {wateringDue.some((p) => p.id === plot.id) ? ' · Due now' : ''}
+                      </dd>
+                    </div>
                   </dl>
                   <div className="plot-actions">
                     <label className="sr-only" htmlFor={`status-${plot.id}`}>
@@ -342,6 +422,14 @@ export default function App() {
                     </select>
                     <button
                       type="button"
+                      className="water-btn"
+                      aria-label={`Mark plot ${plot.code} as watered`}
+                      onClick={() => waterPlot(plot)}
+                    >
+                      Water
+                    </button>
+                    <button
+                      type="button"
                       className="danger"
                       aria-label={`Remove plot ${plot.code}`}
                       onClick={() => removePlot(plot)}
@@ -351,6 +439,67 @@ export default function App() {
                   </div>
                 </li>
               ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="panel" aria-labelledby="harvest-heading">
+          <div className="panel-head">
+            <h2 id="harvest-heading">Harvest Log</h2>
+            <span className="muted">Total recorded: {totalHarvestKg.toFixed(1)} kg</span>
+          </div>
+          <form className="plot-form harvest-form" onSubmit={handleHarvest} noValidate>
+            <label>
+              Plot *
+              <select
+                value={harvestForm.plot_id}
+                onChange={(e) => setHarvestForm({ ...harvestForm, plot_id: e.target.value })}
+                aria-label="Select plot for harvest"
+                aria-invalid={errors.harvestPlot || undefined}
+                className={errors.harvestPlot ? 'invalid' : ''}
+              >
+                <option value="">Select a plot</option>
+                {plots.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.code}{p.crop ? ` — ${p.crop}` : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Quantity (kg) *
+              <input
+                type="number"
+                min="0.1"
+                step="0.1"
+                value={harvestForm.quantity_kg}
+                onChange={(e) => setHarvestForm({ ...harvestForm, quantity_kg: e.target.value })}
+                placeholder="2.5"
+                aria-label="Harvest quantity in kilograms"
+                aria-invalid={errors.harvestQty || undefined}
+                className={errors.harvestQty ? 'invalid' : ''}
+              />
+            </label>
+            <button type="submit" className="primary" disabled={loading}>
+              Record Harvest
+            </button>
+          </form>
+          {harvests.length === 0 ? (
+            <p className="empty">No data found</p>
+          ) : (
+            <ul className="harvest-list">
+              {harvests.slice(0, 10).map((h) => {
+                const plot = plots.find((p) => p.id === h.plot_id)
+                return (
+                  <li key={h.id}>
+                    <strong>{plot ? plot.code : 'Plot'}</strong>
+                    <span>{h.crop || 'Crop'} · {Number(h.quantity_kg).toFixed(1)} kg</span>
+                    <span className="muted">
+                      {new Date(h.harvested_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </span>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </section>

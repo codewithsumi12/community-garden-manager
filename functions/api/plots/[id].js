@@ -19,13 +19,21 @@ export async function onRequestPatch(context) {
   const gardener = body.gardener === undefined ? plot.gardener : clean(body.gardener)
   const crop = body.crop === undefined ? plot.crop : clean(body.crop)
   const status = STATUSES.includes(body.status) ? body.status : plot.status
+  let waterEvery = plot.water_every_days || 2
+  if (body.water_every_days !== undefined) {
+    const days = Number(body.water_every_days)
+    if (!Number.isFinite(days) || days < 1 || days > 30) {
+      return json({ message: 'Watering interval must be between 1 and 30 days.' }, 400)
+    }
+    waterEvery = Math.round(days)
+  }
 
   await context.env.DB.prepare(
-    'UPDATE plots SET gardener = ?, crop = ?, status = ? WHERE id = ?',
+    'UPDATE plots SET gardener = ?, crop = ?, status = ?, water_every_days = ? WHERE id = ?',
   )
-    .bind(gardener, crop, status, id)
+    .bind(gardener, crop, status, waterEvery, id)
     .run()
-  return json({ id, gardener, crop, status })
+  return json({ id, gardener, crop, status, water_every_days: waterEvery })
 }
 
 export async function onRequestDelete(context) {

@@ -18,6 +18,13 @@ All data is stored in a real database, so it stays saved between visits.
    "No data found".
 5. Change a plot's status from its card (Available → Planted → Growing →
    Ready to Harvest), or remove the plot with **Remove**.
+6. Filter plots by status using the chips, and search by code, gardener
+   or crop.
+7. **Watering tracker** — every planted plot shows when it was last
+   watered; plots due for watering are counted in the header and marked
+   "Due now". Click **Water** to record watering.
+8. **Harvest log** — record each harvest (plot + quantity in kg); the
+   total harvest and recent entries are shown on the dashboard.
 
 ## Architecture
 
@@ -39,6 +46,9 @@ Backend API
 - `POST /api/plots` — create a plot (staff login required).
 - `PATCH /api/plots/:id` — update gardener, crop or status.
 - `DELETE /api/plots/:id` — remove a plot.
+- `POST /api/plots/:id/water` — mark a plot as watered now.
+- `GET /api/harvests` — recent harvest records.
+- `POST /api/harvests` — record a harvest (plot + quantity in kg).
 
 Staff endpoints verify the Firebase ID token sent by the frontend; requests
 without a valid login return `401`.
