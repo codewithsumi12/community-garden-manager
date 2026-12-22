@@ -406,3 +406,61 @@ input:focus, select:focus, button:focus { outline-color: #7d9b6a; }
 .crop-bar { flex: 1; background: #eee9d8; border-radius: 999px; height: 14px; overflow: hidden; }
 .crop-bar div { background: linear-gradient(90deg, #7d9b6a, #2f5233); height: 100%; border-radius: 999px; }
 .crop-row strong { min-width: 64px; text-align: right; }
+
+/* ---------- Professional forest & terracotta palette ---------- */
+body { background: #f3efe7; color: #1f2a22; }
+
+.navbar { background: #f3efe7; border-bottom: 1px solid #d9d2c0; }
+.nav-mark, .login-mark { background: #1e4634; }
+.nav-brand strong { color: #1e4634; }
+.nav-brand span { color: #7a7d6e; }
+.dot.ok { background: #c96f2e; box-shadow: 0 0 0 4px #f3ddc8; }
+.ghost { border-color: #1e4634; color: #1e4634; }
+.ghost:hover { background: #e9e2d2; }
+
+.hero {
+  background:
+    radial-gradient(620px 300px at 90% -60px, rgba(201, 111, 46, 0.4), transparent 65%),
+    linear-gradient(155deg, #12291d 0%, #1e4634 65%, #27604a 100%);
+  color: #f6f1e3;
+}
+.hero p { color: #c9d4c2; }
+.hero-stats div { background: rgba(246, 241, 227, 0.07); border-color: rgba(246, 241, 227, 0.22); }
+.hero-stats span { color: #a9bda2; }
+
+.panel { background: #fffdf8; border-color: #ddd4bd; box-shadow: 0 2px 0 #ddd4bd; }
+.panel h2, .top-crops h3, .plot-code, .harvest-list strong { color: #1e4634; }
+
+input, select { border-color: #c4b996; }
+input:focus, select:focus, button:focus { outline-color: #c96f2e; }
+
+.primary { background: #c96f2e; box-shadow: 0 3px 0 #8f4a1a; }
+.primary:hover:not(:disabled) { background: #d97f3d; }
+
+.chip { color: #1e4634; border-color: #9db894; }
+.chip:hover { background: #edf2e6; }
+.chip.active { background: #1e4634; border-color: #1e4634; color: #f6f1e3; }
+
+.plot-card { border-color: #ddd4bd; border-top-color: #c96f2e; }
+.pill-available { background: #efe9d8; color: #6b6a58; }
+.pill-planted { background: #f6e3c2; color: #7a5514; }
+.pill-growing { background: #d3e4c6; color: #1e4634; }
+.pill-ready { background: #1e4634; color: #f6f1e3; }
+
+.edit-btn { background: #f6f1e3; color: #1e4634; border-color: #d5c9a6; }
+.edit-btn:hover { background: #eee4cb; }
+.water-btn { background: #e3eef5; color: #1d4e6b; border-color: #b4cbdd; }
+
+.map-available { background: #f1ecdc; color: #6b6a58; }
+.map-planted { background: #f6e3c2; color: #7a5514; }
+.map-growing { background: #d3e4c6; color: #1e4634; }
+.map-ready { background: #1e4634; color: #f6f1e3; }
+.crop-bar { background: #ece4cf; }
+.crop-bar div { background: linear-gradient(90deg, #d97f3d, #c96f2e); }
+
+.empty { background: #faf6ea; border-color: #cfc4a4; }
+.spinner { border-color: #e7dfca; border-top-color: #c96f2e; }
+.toast { background: #12291d; }
+.footer strong { color: #c96f2e; }
+.login-card { background: #fffdf8; border-color: #ddd4bd; }
+.harvest-list li { border-bottom-color: #e6dcc2; }
