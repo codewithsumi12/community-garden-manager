@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
-import { auth, googleProvider } from './firebase.js'
+import { auth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from './firebase.js'
 
 const STATUSES = [
   { value: 'available', label: 'Available' },
@@ -181,7 +180,7 @@ export default function App() {
           <button
             type="button"
             className="primary"
-            onClick={() => signInWithPopup(auth, googleProvider).catch(() => setToast('Sign-in failed. Please try again.'))}
+            onClick={() => signInWithPopup(auth, new GoogleAuthProvider()).catch(() => setToast('Sign-in failed. Please try again.'))}
           >
             Sign in with Google
           </button>
