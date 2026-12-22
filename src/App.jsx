@@ -28,6 +28,8 @@ export default function App() {
   const [harvests, setHarvests] = useState([])
   const [statusFilter, setStatusFilter] = useState('all')
   const [harvestForm, setHarvestForm] = useState({ plot_id: '', quantity_kg: '' })
+  const [editing, setEditing] = useState(null)
+  const [editForm, setEditForm] = useState({ gardener: '', crop: '', water_every_days: '2' })
   const [loading, setLoading] = useState(false)
   const [health, setHealth] = useState(null)
   const [search, setSearch] = useState('')
@@ -114,6 +116,18 @@ export default function App() {
     return due <= Date.now()
   }), [plots])
 
+  const topCrops = useMemo(() => {
+    const byCrop = {}
+    harvests.forEach((h) => {
+      const key = h.crop || 'Crop'
+      byCrop[key] = (byCrop[key] || 0) + Number(h.quantity_kg || 0)
+    })
+    return Object.entries(byCrop)
+      .map(([crop, kg]) => ({ crop, kg }))
+      .sort((a, b) => b.kg - a.kg)
+      .slice(0, 5)
+  }, [harvests])
+
   const totalHarvestKg = useMemo(
     () => harvests.reduce((sum, h) => sum + Number(h.quantity_kg || 0), 0),
     [harvests],
@@ -191,6 +205,61 @@ export default function App() {
     } catch (err) {
       setToast(err.message)
     }
+  }
+
+  function startEdit(plot) {
+    setEditing(plot.id)
+    setEditForm({
+      gardener: plot.gardener || '',
+      crop: plot.crop || '',
+      water_every_days: String(plot.water_every_days || 2),
+    })
+  }
+
+  async function saveEdit(plot) {
+    try {
+      await api(`/api/plots/${plot.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          gardener: cleanText(editForm.gardener),
+          crop: cleanText(editForm.crop),
+          water_every_days: Number(editForm.water_every_days) || 2,
+        }),
+      })
+      console.log('[Analytics] User interacted with Walking Skeleton')
+      setEditing(null)
+      setToast(`Plot ${plot.code} updated.`)
+      await loadPlots()
+    } catch (err) {
+      setToast(err.message)
+    }
+  }
+
+  function exportCsv() {
+    const rows = [
+      ['Plot', 'Gardener', 'Crop', 'Size (sq ft)', 'Status', 'Last Watered'],
+      ...plots.map((p) => [
+        p.code, p.gardener || '', p.crop || '', p.size_sqft,
+        statusLabel(p.status), p.last_watered_at || '',
+      ]),
+      [],
+      ['Harvest Plot', 'Crop', 'Quantity (kg)', 'Date'],
+      ...harvests.map((h) => {
+        const plot = plots.find((p) => p.id === h.plot_id)
+        return [plot ? plot.code : '', h.crop || '', h.quantity_kg, h.harvested_at]
+      }),
+    ]
+    const csv = rows
+      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
+      .join('\n')
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'community-garden-report.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+    console.log('[Analytics] User interacted with Walking Skeleton')
+    setToast('Report downloaded.')
   }
 
   async function handleHarvest(event) {
@@ -422,6 +491,14 @@ export default function App() {
                     </select>
                     <button
                       type="button"
+                      className="edit-btn"
+                      aria-label={`Edit plot ${plot.code}`}
+                      onClick={() => startEdit(plot)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
                       className="water-btn"
                       aria-label={`Mark plot ${plot.code} as watered`}
                       onClick={() => waterPlot(plot)}
@@ -437,9 +514,93 @@ export default function App() {
                       Remove
                     </button>
                   </div>
+                  {editing === plot.id && (
+                    <div className="edit-box">
+                      <label>
+                        Gardener
+                        <input
+                          value={editForm.gardener}
+                          onChange={(e) => setEditForm({ ...editForm, gardener: e.target.value })}
+                          aria-label="Edit gardener"
+                        />
+                      </label>
+                      <label>
+                        Crop
+                        <input
+                          value={editForm.crop}
+                          onChange={(e) => setEditForm({ ...editForm, crop: e.target.value })}
+                          aria-label="Edit crop"
+                        />
+                      </label>
+                      <label>
+                        Water every (days)
+                        <input
+                          type="number"
+                          min="1"
+                          max="30"
+                          value={editForm.water_every_days}
+                          onChange={(e) => setEditForm({ ...editForm, water_every_days: e.target.value })}
+                          aria-label="Watering interval in days"
+                        />
+                      </label>
+                      <div className="edit-actions">
+                        <button type="button" className="primary small-primary" onClick={() => saveEdit(plot)}>
+                          Save
+                        </button>
+                        <button type="button" className="ghost" onClick={() => setEditing(null)}>
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
+          )}
+        </section>
+
+        <section className="panel" aria-labelledby="map-heading">
+          <div className="panel-head">
+            <h2 id="map-heading">Garden Map</h2>
+            <button type="button" className="ghost" onClick={exportCsv}>
+              Download Report (CSV)
+            </button>
+          </div>
+          {plots.length === 0 ? (
+            <p className="empty">No data found</p>
+          ) : (
+            <>
+              <ul className="garden-map">
+                {plots.map((p) => (
+                  <li key={p.id} className={`map-cell map-${p.status}`}>
+                    <strong>{p.code}</strong>
+                    <span>{p.crop || statusLabel(p.status)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="map-legend" aria-label="Map legend">
+                {STATUSES.map((s) => (
+                  <span key={s.value}>
+                    <i className={`map-dot map-${s.value}`} aria-hidden="true" />
+                    {s.label}
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
+          {topCrops.length > 0 && (
+            <div className="top-crops">
+              <h3>Top Harvested Crops</h3>
+              {topCrops.map(({ crop, kg }) => (
+                <div className="crop-row" key={crop}>
+                  <span>{crop}</span>
+                  <div className="crop-bar">
+                    <div style={{ width: `${Math.max(6, (kg / topCrops[0].kg) * 100)}%` }} />
+                  </div>
+                  <strong>{kg.toFixed(1)} kg</strong>
+                </div>
+              ))}
+            </div>
           )}
         </section>
 

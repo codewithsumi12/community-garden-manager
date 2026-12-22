@@ -359,3 +359,50 @@ input:focus, select:focus, button:focus { outline-color: #7d9b6a; }
   .hero-stats { grid-template-columns: repeat(2, 1fr); }
   .harvest-form { grid-template-columns: 1fr; }
 }
+
+/* ---------- Map, edit, insights ---------- */
+.edit-btn {
+  background: #f4f1e4; color: #2f5233;
+  border: 1px solid #cfc7a8; border-radius: 10px;
+  padding: 9px 14px; font-weight: 600; font-size: 13.5px; cursor: pointer;
+}
+.edit-btn:hover { background: #ece5cd; }
+.edit-box {
+  border-top: 1px dashed #cfc7a8;
+  padding-top: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.edit-actions { display: flex; gap: 10px; align-items: center; }
+.small-primary { padding: 9px 20px; font-size: 14px; }
+
+.garden-map {
+  list-style: none; margin: 0; padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 10px;
+}
+.map-cell {
+  border-radius: 6px 16px 6px 16px;
+  padding: 18px 12px;
+  text-align: center;
+  border: 1.5px solid rgba(36, 55, 31, 0.25);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.map-cell strong { font-family: 'Fraunces', Georgia, serif; font-size: 19px; }
+.map-cell span { font-size: 12.5px; opacity: 0.85; }
+.map-available { background: #f1eee1; color: #5c614e; }
+.map-planted { background: #f0e3b8; color: #6d5a16; }
+.map-growing { background: #cfe0bd; color: #2f5233; }
+.map-ready { background: #2f5233; color: #f4f1e4; }
+
+.map-legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; font-size: 13.5px; color: #5c614e; }
+.map-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.map-dot { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(36,55,31,0.3); display: inline-block; }
+
+.top-crops { margin-top: 26px; border-top: 1px dashed #cfc7a8; padding-top: 20px; }
+.top-crops h3 { margin: 0 0 14px; font-family: 'Fraunces', Georgia, serif; color: #24371f; font-size: 19px; }
+.crop-row { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; font-size: 14.5px; }
+.crop-row span { min-width: 110px; font-weight: 600; }
+.crop-bar { flex: 1; background: #eee9d8; border-radius: 999px; height: 14px; overflow: hidden; }
+.crop-bar div { background: linear-gradient(90deg, #7d9b6a, #2f5233); height: 100%; border-radius: 999px; }
+.crop-row strong { min-width: 64px; text-align: right; }
