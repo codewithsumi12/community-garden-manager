@@ -1,11 +1,12 @@
-import { requireStaff } from '../_auth.js'
+import { verifyStaff } from '../_auth.js'
 import { clean, ensureTables, json } from './_db.js'
 
 const STATUSES = ['available', 'planted', 'growing', 'ready']
 
 export async function onRequestGet(context) {
-  const staff = await requireStaff(context)
-  if (staff.error) return staff.error
+  if (!(await verifyStaff(context))) {
+    return json({ message: 'Staff login required.' }, 401)
+  }
   await ensureTables(context.env.DB)
   const { results } = await context.env.DB.prepare(
     'SELECT * FROM plots ORDER BY created_at DESC',
@@ -14,8 +15,9 @@ export async function onRequestGet(context) {
 }
 
 export async function onRequestPost(context) {
-  const staff = await requireStaff(context)
-  if (staff.error) return staff.error
+  if (!(await verifyStaff(context))) {
+    return json({ message: 'Staff login required.' }, 401)
+  }
   await ensureTables(context.env.DB)
   const body = await context.request.json().catch(() => ({}))
   const code = clean(body.code, 40)

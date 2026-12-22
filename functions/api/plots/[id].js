@@ -1,11 +1,12 @@
-import { requireStaff } from '../../_auth.js'
+import { verifyStaff } from '../../_auth.js'
 import { clean, ensureTables, json } from '../_db.js'
 
 const STATUSES = ['available', 'planted', 'growing', 'ready']
 
 export async function onRequestPatch(context) {
-  const staff = await requireStaff(context)
-  if (staff.error) return staff.error
+  if (!(await verifyStaff(context))) {
+    return json({ message: 'Staff login required.' }, 401)
+  }
   await ensureTables(context.env.DB)
   const id = context.params.id
   const body = await context.request.json().catch(() => ({}))
@@ -28,8 +29,9 @@ export async function onRequestPatch(context) {
 }
 
 export async function onRequestDelete(context) {
-  const staff = await requireStaff(context)
-  if (staff.error) return staff.error
+  if (!(await verifyStaff(context))) {
+    return json({ message: 'Staff login required.' }, 401)
+  }
   await ensureTables(context.env.DB)
   const id = context.params.id
   const result = await context.env.DB.prepare('DELETE FROM plots WHERE id = ?')
